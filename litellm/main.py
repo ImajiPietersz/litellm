@@ -2284,15 +2284,13 @@ def completion(  # type: ignore
                 or get_secret_str("COMMANDCODE_API_BASE")
                 or "https://api.commandcode.ai"
             )
+
             if "claude" in model.lower():
-                # Claude models → Anthropic format → /provider/v1/messages
-                api_base = api_base.rstrip("/")
-                if not api_base.endswith("/provider/v1/messages"):
-                    api_base = f"{api_base}/provider/v1/messages"
+                # Claude models → Anthropic format
                 response = anthropic_chat_completions.completion(
                     model=model,
                     messages=messages,
-                    api_base=api_base,
+                    api_base=api_base,  # ← pass as-is, config class builds URL
                     acompletion=acompletion,
                     custom_prompt_dict=litellm.custom_prompt_dict,
                     model_response=model_response,
@@ -2309,7 +2307,7 @@ def completion(  # type: ignore
                     custom_llm_provider=custom_llm_provider,
                 )
             else:
-                # All other models → OpenAI format → /provider/v1/chat/completions
+                # All other models → OpenAI format
                 try:
                     response = base_llm_http_handler.completion(
                         model=model,
@@ -2317,7 +2315,7 @@ def completion(  # type: ignore
                         headers=headers,
                         model_response=model_response,
                         api_key=api_key,
-                        api_base=api_base,
+                        api_base=api_base,  # ← pass as-is, config class builds URL
                         acompletion=acompletion,
                         logging_obj=logging,
                         optional_params=optional_params,
